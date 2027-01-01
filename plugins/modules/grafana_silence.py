@@ -292,9 +292,10 @@ class GrafanaSilenceInterface(object):
         response = self._send_request(
             url, data=silence, headers=self.headers, method="POST"
         )
-        if self.get_version()["major"] == 8:
-            response["silenceID"] = response["id"]
-            response.pop("id", None)
+        # Grafana 8 returns "id"; newer versions return "silenceID".
+        # Detect the response shape without probing /api/health again.
+        if "silenceID" not in response and "id" in response:
+            response["silenceID"] = response.pop("id")
         return response
 
     def get_silence(self, comment, created_by, starts_at, ends_at, matchers):

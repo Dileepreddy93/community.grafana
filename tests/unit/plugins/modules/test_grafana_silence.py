@@ -210,6 +210,23 @@ class TestGrafanaSilenceModule(ModuleTestCase):
 
         assert api.sent("GET", "/api/health") == []
 
+    @pytest.mark.parametrize("response_key", ["silenceID", "id"])
+    def test_create_with_skip_version_check(self, mocker, response_key):
+        api = build_api(mocker, version=None)
+        api.route("GET", "/api/health", {"database": "ok"})
+        api.route("GET", SILENCES, [])
+        api.route("POST", SILENCES, {response_key: SILENCE_ID})
+        api.route("GET", SILENCE, EXISTING_SILENCE)
+
+        result = run_module(
+            grafana_silence.main, dict(SILENCE_ARGS, skip_version_check=True)
+        )
+
+        assert result["changed"] is True
+        assert result["silence"] == EXISTING_SILENCE
+        assert api.sent("GET", "/api/health") == []
+        assert len(api.sent("POST", SILENCES)) == 1
+
     def test_api_key_skips_organization_switch(self, mocker):
         api = build_api(mocker, switch_org=False)
         api.route("GET", SILENCES, [EXISTING_SILENCE])

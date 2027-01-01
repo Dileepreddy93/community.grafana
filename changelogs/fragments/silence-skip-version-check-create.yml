@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - grafana_silence - honor skip_version_check when creating a silence and normalize the ID from the creation response without another health request.

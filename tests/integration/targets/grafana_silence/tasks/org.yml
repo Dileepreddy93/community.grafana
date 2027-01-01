@@ -6,6 +6,7 @@
       grafana_user: "{{ grafana_username }}"
       grafana_password: "{{ grafana_password }}"
       org_name: Main Org.
+      skip_version_check: true
   block:
     - name: Silence creation and deletion
       ansible.builtin.include_tasks: create-delete.yml
